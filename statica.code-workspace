@@ -13,8 +13,8 @@
 				"source.organizeImports": "explicit",
 			},
 		},
-		"python.analysis.typeCheckingMode": "standard",
-		"python.analysis.diagnosticMode": "workspace",
+		"python.languageServer": "None",
+		"ty.diagnosticMode": "workspace",
 		"python.terminal.activateEnvironment": false,
 
 		// Python Testing Configuration

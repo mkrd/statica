@@ -6,6 +6,7 @@ objects, optional fields, from_map, to_dict, Literal, collections, custom
 error classes).
 """
 
+import json
 import unittest
 from typing import Any, Literal
 
@@ -220,8 +221,10 @@ class TestUseCases(unittest.TestCase):
 		user = UserProfile.from_map(payload)
 		self.assertEqual(user.first_name, "Alice")
 		self.assertEqual(user.last_name, "Smith")
-		self.assertIsNotNone(user.address)
-		self.assertEqual(user.address.city, "Berlin")
+		address = user.address
+		if address is None:
+			self.fail("address is None")
+		self.assertEqual(address.city, "Berlin")
 		self.assertEqual(user.role, "admin")
 
 		# Round-trip preserves aliases
@@ -231,8 +234,10 @@ class TestUseCases(unittest.TestCase):
 
 		user2 = UserProfile.from_map(serialized)
 		self.assertEqual(user2.first_name, user.first_name)
-		self.assertIsNotNone(user2.address)
-		self.assertEqual(user2.address.zip_code, user.address.zip_code)
+		address2 = user2.address
+		if address2 is None:
+			self.fail("address2 is None")
+		self.assertEqual(address2.zip_code, address.zip_code)
 
 	def test_user_profile_minimal_payload_uses_defaults(self) -> None:
 		payload = {
@@ -412,8 +417,10 @@ class TestUseCases(unittest.TestCase):
 		self.assertEqual(reading.sensor_id, "sensor-42")
 		self.assertEqual(reading.value, SENSOR_TEMP)
 		self.assertEqual(reading.tags, {"indoor", "lab"})  # deduplicated via cast_to=set
-		self.assertIsNotNone(reading.location)
-		self.assertEqual(reading.location.lat, LAT_BERLIN)
+		location = reading.location
+		if location is None:
+			self.fail("location is None")
+		self.assertEqual(location.lat, LAT_BERLIN)
 		self.assertEqual(reading.metadata["firmware"], "v2.1")
 
 		serialized = reading.to_dict()
@@ -495,8 +502,10 @@ class TestUseCases(unittest.TestCase):
 			accepted_terms=True,
 		)
 
+		form_input = json.loads('{"accepted_terms": "yes"}')
+
 		with self.assertRaises(TypeValidationError):
-			form.accepted_terms = "yes"  # type: ignore[assignment]
+			form.accepted_terms = form_input["accepted_terms"]
 
 		self.assertTrue(form.accepted_terms)
 

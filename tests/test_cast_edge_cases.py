@@ -19,7 +19,7 @@ class TestCastEdgeCases(unittest.TestCase):
 		class Model(Statica):
 			count: int = Field(cast_to=int)
 
-		instance = Model(count="42")  # type: ignore[arg-type]
+		instance = Model.from_map({"count": "42"})
 		self.assertEqual(instance.count, CAST_INT_VALUE)
 
 	def test_cast_to_float_from_string(self) -> None:
@@ -28,7 +28,7 @@ class TestCastEdgeCases(unittest.TestCase):
 		class Model(Statica):
 			price: float = Field(cast_to=float)
 
-		instance = Model(price="19.99")  # type: ignore[arg-type]
+		instance = Model.from_map({"price": "19.99"})
 		self.assertEqual(instance.price, CAST_FLOAT_VALUE)
 
 	def test_cast_to_str_from_int(self) -> None:
@@ -37,7 +37,7 @@ class TestCastEdgeCases(unittest.TestCase):
 		class Model(Statica):
 			label: str = Field(cast_to=str)
 
-		instance = Model(label=42)  # type: ignore[arg-type]
+		instance = Model.from_map({"label": 42})
 		self.assertEqual(instance.label, "42")
 
 	def test_cast_to_set_from_list(self) -> None:
@@ -46,7 +46,7 @@ class TestCastEdgeCases(unittest.TestCase):
 		class Model(Statica):
 			items: set[int] = Field(cast_to=set)
 
-		instance = Model(items=[1, 2, 3, 2])  # type: ignore[arg-type]
+		instance = Model.from_map({"items": [1, 2, 3, 2]})
 		self.assertEqual(instance.items, {1, 2, 3})
 
 	def test_cast_to_raises_on_unconvertible_value(self) -> None:
@@ -56,7 +56,7 @@ class TestCastEdgeCases(unittest.TestCase):
 			count: int = Field(cast_to=int)
 
 		with self.assertRaises(TypeValidationError):
-			Model(count="not_a_number")  # type: ignore[arg-type]
+			Model.from_map({"count": "not_a_number"})
 
 	def test_cast_to_raises_on_float_string_to_int(self) -> None:
 		"""Test that int('3.14') raises."""
@@ -65,7 +65,7 @@ class TestCastEdgeCases(unittest.TestCase):
 			count: int = Field(cast_to=int)
 
 		with self.assertRaises(TypeValidationError):
-			Model(count="3.14")  # type: ignore[arg-type]
+			Model.from_map({"count": "3.14"})
 
 	def test_cast_to_with_none_on_required_field(self) -> None:
 		"""Test cast_to with None when field is required (not optional)."""
@@ -74,9 +74,9 @@ class TestCastEdgeCases(unittest.TestCase):
 			count: int = Field(cast_to=int)
 
 		with self.assertRaises(TypeValidationError):
-			Model(count=None)  # type: ignore[arg-type]
+			Model.from_map({"count": None})
 		with self.assertRaises(TypeValidationError):
-			Model()  # type: ignore[call-arg]
+			Model()
 
 	def test_cast_to_with_none_on_optional_field(self) -> None:
 		"""Test cast_to with None on optional field (None should be passed through)."""
@@ -99,9 +99,9 @@ class TestCastEdgeCases(unittest.TestCase):
 			tags: set[str] = Field(cast_to=set)
 
 		with self.assertRaises(CustomError):
-			Model(count="not_a_number", tags=set())  # type: ignore[arg-type]
+			Model.from_map({"count": "not_a_number", "tags": set()})
 		with self.assertRaises(CustomError):
-			Model(count=1, tags=1)  # type: ignore[arg-type]
+			Model.from_map({"count": 1, "tags": 1})
 
 	def test_cast_to_with_constraints(self) -> None:
 		"""Test that cast_to is applied before constraint validation."""
@@ -109,12 +109,12 @@ class TestCastEdgeCases(unittest.TestCase):
 		class Model(Statica):
 			count: int = Field(cast_to=int, min_value=0, max_value=100)
 
-		instance = Model(count="50")  # type: ignore[arg-type]
+		instance = Model.from_map({"count": "50"})
 		self.assertEqual(instance.count, CAST_COUNT_50)
 
 		# Cast succeeds but constraint fails
 		with self.assertRaises(ConstraintValidationError):
-			Model(count="150")  # type: ignore[arg-type]
+			Model.from_map({"count": "150"})
 
 	def test_cast_to_with_custom_callable(self) -> None:
 		"""Test cast_to with a custom function."""
@@ -125,13 +125,13 @@ class TestCastEdgeCases(unittest.TestCase):
 		class Model(Statica):
 			enabled: bool = Field(cast_to=parse_bool)
 
-		instance = Model(enabled="true")  # type: ignore[arg-type]
+		instance = Model.from_map({"enabled": "true"})
 		self.assertTrue(instance.enabled)
 
-		instance2 = Model(enabled="yes")  # type: ignore[arg-type]
+		instance2 = Model.from_map({"enabled": "yes"})
 		self.assertTrue(instance2.enabled)
 
-		instance3 = Model(enabled="no")  # type: ignore[arg-type]
+		instance3 = Model.from_map({"enabled": "no"})
 		self.assertFalse(instance3.enabled)
 
 	def test_cast_to_from_map(self) -> None:
@@ -161,7 +161,7 @@ class TestCastEdgeCases(unittest.TestCase):
 		instance = Model()
 		self.assertEqual(instance.count, CAST_DEFAULT)
 
-		instance2 = Model(count="42")  # type: ignore[arg-type]
+		instance2 = Model.from_map({"count": "42"})
 		self.assertEqual(instance2.count, CAST_INT_VALUE)
 
 	def test_cast_to_already_correct_type(self) -> None:
@@ -179,7 +179,7 @@ class TestCastEdgeCases(unittest.TestCase):
 		class Model(Statica):
 			items: list[int] = Field(cast_to=list)
 
-		instance = Model(items=(1, 2, 3))  # type: ignore[arg-type]
+		instance = Model.from_map({"items": (1, 2, 3)})
 		self.assertEqual(instance.items, [1, 2, 3])
 
 	def test_cast_to_bool_from_int(self) -> None:
@@ -188,8 +188,8 @@ class TestCastEdgeCases(unittest.TestCase):
 		class Model(Statica):
 			active: bool = Field(cast_to=bool)
 
-		instance = Model(active=1)  # type: ignore[arg-type]
+		instance = Model.from_map({"active": 1})
 		self.assertTrue(instance.active)
 
-		instance2 = Model(active=0)  # type: ignore[arg-type]
+		instance2 = Model.from_map({"active": 0})
 		self.assertFalse(instance2.active)

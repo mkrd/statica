@@ -258,7 +258,7 @@ class TestConstraintsEdgeCases(unittest.TestCase):
 			name: str
 
 		with self.assertRaises(MyTypeError):
-			Model(name=123)  # type: ignore[arg-type]
+			Model.from_map({"name": 123})
 
 	def test_constraints_with_from_map(self) -> None:
 		"""Test that constraints work when using from_map."""

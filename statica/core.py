@@ -149,9 +149,11 @@ class FieldDescriptor(Generic[T]):
 
 			if self.cast_to is not None and value is not None:
 				try:
-					value = self.cast_to(value)
+					# The cast result is unvalidated input like `value`, step 3 checks its type
+					cast_value: Any = self.cast_to(value)
 				except (ValueError, TypeError) as e:
 					raise TypeValidationError(str(e)) from e
+				value = cast_value
 
 			# (2/4) On dict assignments initialize Statica subclass if it exists
 

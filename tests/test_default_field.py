@@ -252,7 +252,7 @@ class TestDefaultField(unittest.TestCase):
 
 		# Should fail when name is missing
 		with self.assertRaises(TypeValidationError):
-			User()  # type: ignore[call-arg]
+			User.from_map({})
 
 	def test_default_value_without_field(self) -> None:
 		"""Test that default values can be set without using Field."""
@@ -451,10 +451,12 @@ class TestDefaultField(unittest.TestCase):
 
 		# Test with provided nested object
 		app_with_db = AppConfig(name="webapp", database=DatabaseConfig(host="prod.db"))
-		self.assertIsNotNone(app_with_db.database)
-		self.assertEqual(app_with_db.database.host, "prod.db")
-		self.assertEqual(app_with_db.database.port, default_port)  # default used
-		self.assertFalse(app_with_db.database.ssl)  # default used
+		database = app_with_db.database
+		if database is None:
+			self.fail("database is None")
+		self.assertEqual(database.host, "prod.db")
+		self.assertEqual(database.port, default_port)  # default used
+		self.assertFalse(database.ssl)  # default used
 
 	def test_direct_assignment_to_dict_serialization(self) -> None:
 		"""Test that to_dict works correctly with direct assignment defaults."""

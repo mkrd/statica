@@ -96,10 +96,10 @@ class TestInheritance(unittest.TestCase):
 			age: int
 
 		with self.assertRaises(TypeValidationError):
-			Child(name=123, age=AGE_30)  # type: ignore[arg-type]
+			Child.from_map({"name": 123, "age": AGE_30})
 
 		with self.assertRaises(TypeValidationError):
-			Child(name="Alice", age="thirty")  # type: ignore[arg-type]
+			Child.from_map({"name": "Alice", "age": "thirty"})
 
 	def test_inheritance_missing_required_parent_field(self) -> None:
 		"""Test that missing required parent fields raise errors."""
@@ -111,7 +111,7 @@ class TestInheritance(unittest.TestCase):
 			age: int
 
 		with self.assertRaises(TypeValidationError):
-			Child(age=AGE_30)  # type: ignore[call-arg]
+			Child.from_map({"age": AGE_30})
 
 	def test_multi_level_inheritance(self) -> None:
 		"""Test three levels of inheritance: A -> B -> C."""
@@ -182,12 +182,12 @@ class TestInheritance(unittest.TestCase):
 			age: int
 
 		with self.assertRaises(TypeValidationError) as cm:
-			Child(name="Alice", age="thirty")  # type: ignore[arg-type]
+			Child.from_map({"name": "Alice", "age": "thirty"})
 		self.assertIn("Custom:", str(cm.exception))
 
 		# The child's config also applies to fields declared on the parent
 		with self.assertRaises(TypeValidationError) as cm:
-			Child(name=123, age=AGE_30)  # type: ignore[arg-type]
+			Child.from_map({"name": 123, "age": AGE_30})
 		self.assertIn("Custom:", str(cm.exception))
 
 	def test_inheritance_config_inherited_from_base(self) -> None:
@@ -202,7 +202,7 @@ class TestInheritance(unittest.TestCase):
 			age: int
 
 		with self.assertRaises(TypeValidationError) as cm:
-			Child(name="Alice", age="thirty")  # type: ignore[arg-type]
+			Child.from_map({"name": "Alice", "age": "thirty"})
 		self.assertIn("Custom:", str(cm.exception))
 
 	def test_inheritance_with_custom_error_class(self) -> None:
@@ -219,11 +219,11 @@ class TestInheritance(unittest.TestCase):
 			age: int
 
 		with self.assertRaises(CustomError):
-			Child(name="Alice", age="thirty")  # type: ignore[arg-type]
+			Child.from_map({"name": "Alice", "age": "thirty"})
 
 		# The child's error class also applies to fields declared on the parent
 		with self.assertRaises(CustomError):
-			Child(name=123, age=AGE_30)  # type: ignore[arg-type]
+			Child.from_map({"name": 123, "age": AGE_30})
 
 	def test_inheritance_error_classes_inherited_from_base(self) -> None:
 		class CustomError(Exception):
@@ -298,7 +298,7 @@ class TestInheritance(unittest.TestCase):
 
 		self.assertEqual(Statica(name="Ivy").name, "Ivy")
 		with self.assertRaises(TypeValidationError):
-			Statica(name=123)  # type: ignore[arg-type]
+			Statica.from_map({"name": 123})
 
 	def test_inheritance_with_plain_mixin(self) -> None:
 		class GreetingMixin:

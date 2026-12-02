@@ -5,6 +5,7 @@ of different built-ins.
 
 import unittest
 from types import GenericAlias, UnionType
+from typing import get_type_hints
 
 
 class TestPythonBehavior(unittest.TestCase):
@@ -27,9 +28,12 @@ class TestPythonBehavior(unittest.TestCase):
 		self.assertIs(type(dict_str_int), GenericAlias)
 
 		with self.assertRaises(TypeError):
-			isinstance({"key": 1}, dict_str_int)  # type: ignore[misc]
+			isinstance({"key": 1}, dict_str_int)
 
-		union_with_generic = int | dict[str, int]
+		def annotated_with_union(value: int | dict[str, int]) -> None: ...
+
+		# Statica reads field types this way, so the union arrives untyped
+		union_with_generic = get_type_hints(annotated_with_union)["value"]
 
 		self.assertIs(type(union_with_generic), UnionType)
 

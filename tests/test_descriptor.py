@@ -1,5 +1,5 @@
 import unittest
-from typing import Literal
+from typing import Any, Literal
 
 from statica import Statica
 from statica.core import Field, FieldDescriptor
@@ -8,6 +8,16 @@ NAME_MIN_LENGTH = 2
 NAME_MAX_LENGTH = 50
 AGE_MIN_VALUE = 0
 AGE_MAX_VALUE = 120
+
+
+def registered_field_descriptor(
+	model_class: type[Statica], field_name: str
+) -> FieldDescriptor[Any]:
+	return next(
+		field_descriptor
+		for field_descriptor in model_class.__field_descriptors__
+		if field_descriptor.name == field_name
+	)
 
 
 class TestDescriptor(unittest.TestCase):
@@ -21,23 +31,20 @@ class TestDescriptor(unittest.TestCase):
 			data_optional: int | None
 			sub: TestSubclass = Field()
 
-		d_data = Test.data
-
-		self.assertIsInstance(d_data, FieldDescriptor)
-		self.assertEqual(d_data.name, "data")
+		d_data = registered_field_descriptor(Test, "data")
+		self.assertIs(Test.data, d_data)
 		self.assertIs(d_data.owner, Test)
 		self.assertIs(d_data.expected_type, str)
 		self.assertIsNone(d_data.statica_sub_class)
 
-		d_data_optional = Test.data_optional
-		self.assertIsInstance(d_data_optional, FieldDescriptor)
+		d_data_optional = registered_field_descriptor(Test, "data_optional")
+		self.assertIs(Test.data_optional, d_data_optional)
 		self.assertIs(d_data_optional.owner, Test)
 		self.assertEqual(d_data_optional.expected_type, int | None)
 		self.assertIsNone(d_data_optional.statica_sub_class)
 
-		d_sub = Test.sub
-		self.assertIsInstance(d_sub, FieldDescriptor)
-		self.assertEqual(d_sub.name, "sub")
+		d_sub = registered_field_descriptor(Test, "sub")
+		self.assertIs(Test.sub, d_sub)
 		self.assertIs(d_sub.owner, Test)
 		self.assertIs(d_sub.expected_type, TestSubclass)
 		self.assertIs(d_sub.statica_sub_class, TestSubclass)
@@ -49,9 +56,8 @@ class TestDescriptor(unittest.TestCase):
 		class Model(Statica):
 			items: list[int] = Field()
 
-		d = Model.items
-		self.assertIsInstance(d, FieldDescriptor)
-		self.assertEqual(d.name, "items")
+		d = registered_field_descriptor(Model, "items")
+		self.assertIs(Model.items, d)
 		self.assertEqual(d.expected_type, list[int])
 		self.assertIsNone(d.statica_sub_class)
 
@@ -61,9 +67,8 @@ class TestDescriptor(unittest.TestCase):
 		class Model(Statica):
 			data: dict[str, int] = Field()
 
-		d = Model.data
-		self.assertIsInstance(d, FieldDescriptor)
-		self.assertEqual(d.name, "data")
+		d = registered_field_descriptor(Model, "data")
+		self.assertIs(Model.data, d)
 		self.assertEqual(d.expected_type, dict[str, int])
 		self.assertIsNone(d.statica_sub_class)
 
@@ -73,9 +78,8 @@ class TestDescriptor(unittest.TestCase):
 		class Model(Statica):
 			status: Literal["active", "inactive"]
 
-		d = Model.status
-		self.assertIsInstance(d, FieldDescriptor)
-		self.assertEqual(d.name, "status")
+		d = registered_field_descriptor(Model, "status")
+		self.assertIs(Model.status, d)
 		self.assertIsNone(d.statica_sub_class)
 
 	def test_descriptor_optional_statica_subclass(self) -> None:
@@ -87,8 +91,8 @@ class TestDescriptor(unittest.TestCase):
 		class Outer(Statica):
 			inner: Inner | None = Field()
 
-		d = Outer.inner
-		self.assertIsInstance(d, FieldDescriptor)
+		d = registered_field_descriptor(Outer, "inner")
+		self.assertIs(Outer.inner, d)
 		self.assertEqual(d.expected_type, Inner | None)
 		self.assertIs(d.statica_sub_class, Inner)
 
@@ -103,16 +107,16 @@ class TestDescriptor(unittest.TestCase):
 			)
 			age: int = Field(min_value=AGE_MIN_VALUE, max_value=AGE_MAX_VALUE)
 
-		d_name = Model.name
-		self.assertIsInstance(d_name, FieldDescriptor)
+		d_name = registered_field_descriptor(Model, "name")
+		self.assertIs(Model.name, d_name)
 		self.assertEqual(d_name.min_length, NAME_MIN_LENGTH)
 		self.assertEqual(d_name.max_length, NAME_MAX_LENGTH)
 		self.assertTrue(d_name.strip_whitespace)
 		self.assertIsNone(d_name.min_value)
 		self.assertIsNone(d_name.max_value)
 
-		d_age = Model.age
-		self.assertIsInstance(d_age, FieldDescriptor)
+		d_age = registered_field_descriptor(Model, "age")
+		self.assertIs(Model.age, d_age)
 		self.assertEqual(d_age.min_value, AGE_MIN_VALUE)
 		self.assertEqual(d_age.max_value, AGE_MAX_VALUE)
 		self.assertIsNone(d_age.min_length)
@@ -124,8 +128,8 @@ class TestDescriptor(unittest.TestCase):
 		class Model(Statica):
 			num: int = Field(cast_to=int)
 
-		d = Model.num
-		self.assertIsInstance(d, FieldDescriptor)
+		d = registered_field_descriptor(Model, "num")
+		self.assertIs(Model.num, d)
 		self.assertIs(d.cast_to, int)
 
 	def test_descriptor_alias_metadata(self) -> None:
@@ -134,8 +138,8 @@ class TestDescriptor(unittest.TestCase):
 		class Model(Statica):
 			full_name: str = Field(alias="fullName")
 
-		d = Model.full_name
-		self.assertIsInstance(d, FieldDescriptor)
+		d = registered_field_descriptor(Model, "full_name")
+		self.assertIs(Model.full_name, d)
 		self.assertEqual(d.alias, "fullName")
 
 	def test_descriptor_default_metadata(self) -> None:
@@ -146,12 +150,12 @@ class TestDescriptor(unittest.TestCase):
 			count: int = Field(default=0)
 			tags: list[str] = Field(default=[])
 
-		d_name = Model.name
-		d_count = Model.count
-		d_tags = Model.tags
-		self.assertIsInstance(d_name, FieldDescriptor)
-		self.assertIsInstance(d_count, FieldDescriptor)
-		self.assertIsInstance(d_tags, FieldDescriptor)
+		d_name = registered_field_descriptor(Model, "name")
+		d_count = registered_field_descriptor(Model, "count")
+		d_tags = registered_field_descriptor(Model, "tags")
+		self.assertIs(Model.name, d_name)
+		self.assertIs(Model.count, d_count)
+		self.assertIs(Model.tags, d_tags)
 		self.assertEqual(d_name.default, "unknown")
 		self.assertEqual(d_count.default, 0)
 		self.assertEqual(d_tags.default, [])
@@ -162,9 +166,8 @@ class TestDescriptor(unittest.TestCase):
 		class Model(Statica):
 			name: str
 
-		d = Model.name
-		self.assertIsInstance(d, FieldDescriptor)
-		self.assertEqual(d.name, "name")
+		d = registered_field_descriptor(Model, "name")
+		self.assertIs(Model.name, d)
 		self.assertIs(d.expected_type, str)
 		self.assertIsNone(d.default)
 		self.assertIsNone(d.min_length)
@@ -177,6 +180,6 @@ class TestDescriptor(unittest.TestCase):
 		class Model(Statica):
 			value: int | float | str | None
 
-		d = Model.value
-		self.assertIsInstance(d, FieldDescriptor)
+		d = registered_field_descriptor(Model, "value")
+		self.assertIs(Model.value, d)
 		self.assertIsNone(d.statica_sub_class)

@@ -1,3 +1,4 @@
+import dataclasses
 import unittest
 from typing import Literal
 
@@ -212,15 +213,15 @@ class TestConfig(unittest.TestCase):
 			modes: list[Literal["a", "b"]]
 
 		with self.assertRaises(TypeValidationError) as cm:
-			DefaultLiteral(mode="c")  # type: ignore[arg-type]
+			DefaultLiteral.from_map({"mode": "c"})
 		self.assertEqual(str(cm.exception), "expected one of ('a', 'b'), got 'c'")
 
 		with self.assertRaises(TypeValidationError) as cm:
-			CustomLiteral(mode="c")  # type: ignore[arg-type]
+			CustomLiteral.from_map({"mode": "c"})
 		self.assertEqual(str(cm.exception), "c is not one of ('a', 'b')")
 
 		with self.assertRaises(TypeValidationError) as cm:
-			CustomLiteralList(modes=["c"])  # type: ignore[list-item]
+			CustomLiteralList.from_map({"modes": ["c"]})
 		self.assertEqual(str(cm.exception), "c is not one of ('a', 'b')")
 
 	def test_config_with_list_and_dict_constraints(self) -> None:
@@ -285,6 +286,6 @@ class TestConfig(unittest.TestCase):
 
 		config = StaticaConfig(type_error_message="Custom message")
 
-		# Should not be able to modify frozen dataclass
-		with self.assertRaises(AttributeError):
-			config.type_error_message = "Modified message"  # type: ignore[misc]
+		for config_field in dataclasses.fields(config):
+			with self.subTest(field=config_field.name), self.assertRaises(AttributeError):
+				setattr(config, config_field.name, "Modified message")

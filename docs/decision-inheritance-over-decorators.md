@@ -92,6 +92,6 @@ MyClass(id=1).to_dict()
 ```
 
 
-As of October 2026, type checkers will not be able to understand that objects of type `MyClass` have a method `to_dict`.
-Checked with pyrefly 1.3.2, mypy 2.4.0, ty 0.0.86 and pyright 1.1.414, all report that `MyClass` has no attribute `to_dict`.
+As of December 2026, type checkers will not be able to understand that objects of type `MyClass` have a method `to_dict`.
+Checked with mypy 2.4.0 and pyright 1.1.414 in October 2026, and with ty 1.0.0 in December 2026. All report that `MyClass` has no attribute `to_dict`.
 This could be reconsidered in the future, but for now, Statica uses inheritance to ensure that type checkers can properly infer types and methods.

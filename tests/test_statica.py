@@ -116,6 +116,6 @@ class TestStatica(unittest.TestCase):
 
 		# Each field keeps its own type and the shared constraint
 		with self.assertRaises(TypeValidationError):
-			First(title=1, label="b")  # type: ignore[arg-type]
+			First.from_map({"title": 1, "label": "b"})
 		with self.assertRaises(ConstraintValidationError):
 			Second(count=[])
